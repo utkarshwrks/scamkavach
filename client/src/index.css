@@ -1,0 +1,93 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-paper: #f7f3ec;
+  --color-paper-deep: #efe9de;
+  --color-ink: #1b2a41;
+  --color-ink-soft: #4b5565;
+  --color-line: #e4ddd0;
+
+  --color-scam: #b42318;
+  --color-scam-bg: #fef3f2;
+  --color-warn: #b54708;
+  --color-warn-bg: #fffaeb;
+  --color-ok: #067647;
+  --color-ok-bg: #ecfdf3;
+
+  --font-display: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Hind', ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+}
+
+/* Result card fades up; flagged words appear one after another. */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes hl-in {
+  from { background-size: 0% 100%; }
+  to { background-size: 100% 100%; }
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.fade-up {
+  animation: fade-up 200ms ease-out both;
+}
+
+/* Highlighter-pen mark, stronger for words that weighed more (--w from 0 to 1). */
+.hl {
+  color: inherit;
+  background-image: linear-gradient(
+    to bottom,
+    transparent 14%,
+    rgb(250 204 21 / calc(0.28 + var(--w, 0.5) * 0.52)) 14%,
+    rgb(250 204 21 / calc(0.28 + var(--w, 0.5) * 0.52)) 90%,
+    transparent 90%
+  );
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: var(--color-warn);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.22em;
+  border-radius: 2px;
+  padding: 0 1px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  animation: hl-in 260ms ease-out both;
+}
+
+.spin {
+  animation: spin 0.9s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-up,
+  .hl {
+    animation: none;
+  }
+  .spin {
+    animation-duration: 2.5s;
+  }
+  .skeleton {
+    animation: none !important;
+  }
+}
