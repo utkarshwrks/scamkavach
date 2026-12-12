@@ -2,17 +2,18 @@
 
 @theme {
   --color-paper: #f7f3ec;
-  --color-paper-deep: #efe9de;
+  --color-paper-deep: #efe8db;
   --color-ink: #1b2a41;
   --color-ink-soft: #4b5565;
   --color-line: #e4ddd0;
+  --color-rule: #d9cfbe;
 
   --color-scam: #b42318;
-  --color-scam-bg: #fef3f2;
+  --color-scam-bg: #fdf1ef;
   --color-warn: #b54708;
-  --color-warn-bg: #fffaeb;
+  --color-warn-bg: #fdf6e7;
   --color-ok: #067647;
-  --color-ok-bg: #ecfdf3;
+  --color-ok-bg: #edf7f0;
 
   --font-display: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
   --font-sans: 'Hind', ui-sans-serif, system-ui, sans-serif;
@@ -30,14 +31,58 @@
   :focus-visible {
     outline: 3px solid var(--color-ink);
     outline-offset: 2px;
-    border-radius: 6px;
   }
 }
 
-/* Result card fades up; flagged words appear one after another. */
+/* Small uppercase section label, like the printed headings in a passbook. */
+.eyebrow {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
+}
+
+/* Ruled writing lines behind the textarea (line-height must match 1.9rem). */
+.ruled {
+  background-color: #fffdf9;
+  background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(1.9rem - 1px), var(--color-line) calc(1.9rem - 1px), var(--color-line) 1.9rem);
+  background-attachment: local;
+  background-position: 0 0.7rem;
+  line-height: 1.9rem;
+}
+
+/* Ledger row: label ........ value */
+.leader {
+  flex: 1;
+  min-width: 1rem;
+  border-bottom: 2px dotted var(--color-rule);
+  transform: translateY(-0.3em);
+}
+
+/* Rubber-stamp verdict. */
+.stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  border: 3px double currentColor;
+  border-radius: 4px;
+  padding: 0.35rem 0.8rem 0.3rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  transform: rotate(-1.5deg);
+}
+
 @keyframes fade-up {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: none; }
+}
+@keyframes stamp-in {
+  from { opacity: 0; transform: rotate(-1.5deg) scale(1.12); }
+  to { opacity: 1; transform: rotate(-1.5deg) scale(1); }
 }
 @keyframes hl-in {
   from { background-size: 0% 100%; }
@@ -47,9 +92,9 @@
   to { transform: rotate(360deg); }
 }
 
-.fade-up {
-  animation: fade-up 200ms ease-out both;
-}
+.fade-up { animation: fade-up 200ms ease-out both; }
+.stamp-in { animation: stamp-in 220ms ease-out 80ms both; }
+.spin { animation: spin 0.9s linear infinite; }
 
 /* Highlighter-pen mark, stronger for words that weighed more (--w from 0 to 1). */
 .hl {
@@ -68,26 +113,16 @@
   text-decoration-color: var(--color-warn);
   text-decoration-thickness: 2px;
   text-underline-offset: 0.22em;
-  border-radius: 2px;
   padding: 0 1px;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
   animation: hl-in 260ms ease-out both;
 }
 
-.spin {
-  animation: spin 0.9s linear infinite;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .fade-up,
-  .hl {
-    animation: none;
-  }
-  .spin {
-    animation-duration: 2.5s;
-  }
-  .skeleton {
-    animation: none !important;
-  }
+  .stamp-in,
+  .hl { animation: none; }
+  .spin { animation-duration: 2.5s; }
+  .skeleton { animation: none !important; }
 }
