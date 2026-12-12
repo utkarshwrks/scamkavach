@@ -1,0 +1,4 @@
+scikit-learn>=1.5
+regex>=2024.5.15
+numpy
+matplotlib
