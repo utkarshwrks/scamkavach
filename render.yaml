@@ -1,0 +1,20 @@
+# Render Blueprint: one free Node web service that serves both the API and the built React app.
+services:
+  - type: web
+    name: scamkavach
+    runtime: node
+    plan: free
+    buildCommand: npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false # paste your Atlas connection string in the Render dashboard
+      - key: LLM_API_KEY
+        sync: false # paste your Groq key in the Render dashboard
+      - key: LLM_BASE_URL
+        value: https://api.groq.com/openai/v1
+      - key: LLM_MODEL
+        value: openai/gpt-oss-120b
