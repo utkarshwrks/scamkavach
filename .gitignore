@@ -1,0 +1,14 @@
+node_modules/
+client/dist/
+.env
+*.env.local
+.DS_Store
+
+# Python
+ml/.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Exported feedback contains user messages: review it locally, don't commit it
+ml/review/*.csv
