@@ -25,9 +25,8 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (status === 'done' || status === 'error' || status === 'loading') {
-      resultRef.current?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
-    }
+    if (status === 'idle') return;
+    resultRef.current?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
     if (status === 'done') resultRef.current?.querySelector('[data-result-heading]')?.focus({ preventScroll: true });
   }, [status]);
 
@@ -56,19 +55,22 @@ export default function App() {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <main className="mx-auto w-full max-w-[680px] flex-1 px-4 pt-8 pb-12 sm:px-6 sm:pt-14">
-        <header className="mb-6 sm:mb-8">
-          <div className="flex items-center gap-2.5">
-            <span aria-hidden="true" className="grid size-9 place-items-center rounded-lg bg-ink font-display text-lg font-bold text-paper">
-              क
-            </span>
-            <h1 className="font-display text-[1.75rem] leading-none font-bold tracking-tight sm:text-[2rem]">ScamKavach</h1>
+      <div className="h-1.5 bg-ink" aria-hidden="true" />
+      <main className="mx-auto w-full max-w-[680px] flex-1 px-4 pt-7 pb-12 sm:px-6 sm:pt-12">
+        <header className="border-b-[3px] border-double border-ink pb-4">
+          <div className="flex items-end justify-between gap-4">
+            <h1 className="font-display text-[2rem] leading-none font-bold tracking-tight sm:text-[2.4rem]">ScamKavach</h1>
+            <p className="pb-0.5 font-display text-lg font-semibold text-ink-soft" lang="hi">
+              स्कैम कवच
+            </p>
           </div>
-          <p className="mt-3 text-[1.05rem] leading-relaxed text-ink-soft">
-            Paste a WhatsApp or SMS message. We’ll tell you if it looks like a scam, which words gave it away, and what to do next.{' '}
-            <span className="whitespace-nowrap">Hindi, English ya Hinglish, sab chalega.</span>
-          </p>
         </header>
+        <p className="mt-4 text-[1.05rem] leading-relaxed">
+          Got a strange WhatsApp or SMS? Paste it below. We’ll tell you if it looks like a scam, which words gave it away, and what to do next.
+        </p>
+        <p className="mt-1 text-sm text-ink-soft">
+          Works with Hindi, English and Hinglish, in Roman or <span lang="hi">देवनागरी</span>.
+        </p>
 
         <InputCard text={text} onChange={setText} onSubmit={check} loading={status === 'loading'} />
 
