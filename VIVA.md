@@ -5,6 +5,31 @@ Short answers to "what does this do, and why this way?"
 ## 1. The project in one line
 A user pastes a WhatsApp or SMS message (Hindi, English or Hinglish, in Roman or Devanagari script). The app says whether it is a scam, which type, which words gave it away, and what to do next.
 
+## 1a. Where NLP is used
+The whole verdict is NLP: the input is raw human language and the output is a label. Every step below is a standard NLP technique.
+
+| NLP step | Where in the project | What it does here |
+|---|---|---|
+| **Text normalisation** | Tokeniser (§4) | Lowercasing and squashing stretched words (`pleeeease` → `pleease`), so spelling variants become one token |
+| **Tokenisation** | `hinglish_tokenizer.py` / `tokenizer.js` | Splits text into words using Unicode letter classes, so Devanagari words stay whole |
+| **Entity normalisation** | Tokeniser | Every link becomes `__url__`, every phone number `__phone__`, every amount `__num__` (a simple form of named-entity masking) |
+| **Code-mixed and multi-script text** | The whole pipeline | Handles Hinglish: Hindi and English mixed, in Roman or Devanagari script, with inconsistent spellings ("nahi", "nhi") |
+| **Feature extraction (bag of n-grams)** | TF-IDF (§5) | Turns text into numbers: unigrams plus bigrams such as "account block" |
+| **Term weighting** | TF-IDF | Down-weights common words and up-weights rare, telling ones |
+| **Text classification (supervised)** | Logistic regression (§6) | Learns from labelled messages and predicts one of 6 classes |
+| **Explainability (feature attribution)** | Highlighted words (§9) | Shows which words drove the decision, using the model's weights |
+| **Natural language generation** | LLM explanation (§10) | Writes a plain Hinglish explanation of the verdict |
+| **Prompt engineering and injection defence** | LLM prompt | Delimits the untrusted message and forces JSON output |
+| **Transfer learning and contextual embeddings** | BERT notebook | Fine-tunes pretrained multilingual transformers (mBERT, MuRIL) that use subword (WordPiece) tokens |
+| **Evaluation** | Training script | Accuracy, per-class precision/recall/F1, macro-F1 and the confusion matrix |
+
+**Why this is a hard NLP problem:**
+- **Code-mixing:** one message can switch between Hindi and English.
+- **Transliteration:** Hindi typed in Roman letters has no standard spelling ("kar do", "kr do", "krdo").
+- **Noisy text:** typos, emoji and stretched words.
+- **Short texts:** a message carries little context.
+- **Adversarial writers:** scammers change their wording to avoid detection.
+
 ## 2. Architecture
 ```
 React page  →  Express API  →  Classifier (TF-IDF + Logistic Regression)  →  verdict
