@@ -41,7 +41,10 @@ React page  →  Express API  →  Classifier (TF-IDF + Logistic Regression)  �
 | Text classification | logistic regression on labelled messages |
 | Explainability | highlighting the words that drove the verdict |
 | Text generation | the LLM's Hinglish explanation |
-| Transfer learning (comparison) | BERT and MuRIL fine-tuned in Colab |
+| Unknown words (OOV) | words not in the vocabulary are ignored; if none are known, the verdict is "Not enough to judge" |
+| Prompt engineering | the message is delimited as untrusted, and the reply is forced into JSON |
+| Transfer learning (comparison) | BERT and MuRIL fine-tuned in Colab, using subword (WordPiece) tokens and attention |
+| Evaluation | accuracy, precision, recall, F1, macro-F1, confusion matrix |
 
 **Why it's hard:**
 - **Code-mixing:** Hindi and English switch within one message.
