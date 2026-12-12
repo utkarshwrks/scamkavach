@@ -1,4 +1,4 @@
-import { Check, LoaderCircle, Lock } from 'lucide-react';
+import { LoaderCircle } from 'lucide-react';
 import { useId, useState } from 'react';
 import { CATEGORY_NAMES, LABEL_ORDER, sendFeedback } from '../lib.js';
 
@@ -8,6 +8,8 @@ function predictedLabelOf(result) {
   if (result.verdict === 'clear') return 'safe';
   return null; // "uncertain" made no prediction
 }
+
+const box = 'min-h-11 rounded-sm border px-4 font-medium disabled:opacity-60';
 
 export default function Feedback({ result, text }) {
   const id = useId();
@@ -30,28 +32,22 @@ export default function Feedback({ result, text }) {
 
   if (stage === 'sent') {
     return (
-      <div className="flex items-center gap-2 border-t border-line bg-paper/50 px-4 py-4 text-ink sm:px-6" role="status">
-        <Check aria-hidden="true" className="size-5 text-ok" />
-        Thank you. Your feedback helps the model learn.
+      <div className="border-t border-dashed border-rule px-4 py-4 sm:px-5" role="status">
+        <p className="font-medium">Thank you. Your answer has been recorded and helps the model learn.</p>
       </div>
     );
   }
 
   const sending = stage === 'sending';
   return (
-    <div className="border-t border-line bg-paper/50 px-4 py-4 sm:px-6">
+    <div className="border-t border-dashed border-rule px-4 py-4 sm:px-5">
       {!uncertain && (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <p id={`${id}-q`} className="font-medium">
             Was this right?
           </p>
           <div role="group" aria-labelledby={`${id}-q`} className="flex gap-2">
-            <button
-              type="button"
-              disabled={sending}
-              onClick={() => send(true)}
-              className="min-h-11 min-w-16 rounded-lg border border-line bg-white px-4 font-medium hover:border-ink/40 disabled:opacity-60"
-            >
+            <button type="button" disabled={sending} onClick={() => send(true)} className={`${box} min-w-16 border-ink/30 hover:border-ink`}>
               Yes
             </button>
             <button
@@ -60,9 +56,7 @@ export default function Feedback({ result, text }) {
               aria-expanded={stage === 'choosing'}
               aria-controls={`${id}-labels`}
               onClick={() => setStage('choosing')}
-              className={`min-h-11 min-w-16 rounded-lg border px-4 font-medium disabled:opacity-60 ${
-                stage === 'choosing' ? 'border-ink bg-ink text-paper' : 'border-line bg-white hover:border-ink/40'
-              }`}
+              className={`${box} min-w-16 ${stage === 'choosing' ? 'border-ink bg-ink text-paper' : 'border-ink/30 hover:border-ink'}`}
             >
               No
             </button>
@@ -71,17 +65,17 @@ export default function Feedback({ result, text }) {
       )}
 
       {(stage === 'choosing' || (sending && choice)) && (
-        <fieldset id={`${id}-labels`} className="mt-3 first:mt-0">
+        <fieldset id={`${id}-labels`} className={uncertain ? '' : 'mt-4'}>
           <legend className="font-medium">{uncertain ? 'Help the model learn: what kind of message is this?' : 'What is it actually?'}</legend>
-          <div className="mt-2 flex flex-wrap gap-2">
+          <div className="mt-2 grid gap-2 sm:grid-cols-2">
             {LABEL_ORDER.map((label) => (
               <label
                 key={label}
-                className={`flex min-h-11 cursor-pointer items-center rounded-full border px-4 text-[0.95rem] has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink ${
-                  choice === label ? 'border-ink bg-ink text-paper' : 'border-line bg-white hover:border-ink/40'
+                className={`flex min-h-11 cursor-pointer items-center gap-2.5 rounded-sm border px-3 text-[0.95rem] has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink ${
+                  choice === label ? 'border-ink bg-paper font-medium' : 'border-line hover:border-ink/40'
                 }`}
               >
-                <input type="radio" name={`${id}-label`} value={label} checked={choice === label} onChange={() => setChoice(label)} className="sr-only" />
+                <input type="radio" name={`${id}-label`} value={label} checked={choice === label} onChange={() => setChoice(label)} className="size-4 accent-ink" />
                 {CATEGORY_NAMES[label]}
               </label>
             ))}
@@ -90,10 +84,10 @@ export default function Feedback({ result, text }) {
             type="button"
             disabled={!choice || sending}
             onClick={() => send(false, choice)}
-            className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-lg bg-ink px-5 font-medium text-paper disabled:cursor-not-allowed disabled:opacity-50"
+            className={`${box} mt-3 inline-flex items-center gap-2 border-ink bg-ink px-5 text-paper disabled:cursor-not-allowed disabled:opacity-50`}
           >
             {sending && <LoaderCircle aria-hidden="true" className="spin size-4" />}
-            Send feedback
+            Send answer
           </button>
         </fieldset>
       )}
@@ -103,10 +97,7 @@ export default function Feedback({ result, text }) {
           {error}
         </p>
       )}
-      <p className="mt-3 flex items-start gap-1.5 text-sm text-ink-soft">
-        <Lock aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
-        Sending feedback saves this message with all numbers hidden (98765 becomes 00000).
-      </p>
+      <p className="mt-3 text-sm text-ink-soft">Sending an answer saves this message with every number hidden (98765 becomes 00000).</p>
     </div>
   );
 }
