@@ -1,0 +1,144 @@
+{
+  "trainedAt": "2026-12-12T20:18:12+00:00",
+  "model": "TF-IDF (word 1-2 grams) + multinomial logistic regression",
+  "C": 200.0,
+  "cvMacroF1": 0.8189,
+  "vocabularySize": 1142,
+  "rows": {
+    "total": 344,
+    "bySource": {
+      "synthetic": 344,
+      "collected": 0
+    },
+    "byLabel": {
+      "safe": 111,
+      "kyc_bank": 48,
+      "lottery_prize": 50,
+      "job_offer": 45,
+      "loan_offer": 45,
+      "threat_impersonation": 45
+    },
+    "bySourceAndLabel": {
+      "synthetic": {
+        "safe": 111,
+        "kyc_bank": 48,
+        "lottery_prize": 50,
+        "job_offer": 45,
+        "loan_offer": 45,
+        "threat_impersonation": 45
+      },
+      "collected": {
+        "safe": 0,
+        "kyc_bank": 0,
+        "lottery_prize": 0,
+        "job_offer": 0,
+        "loan_offer": 0,
+        "threat_impersonation": 0
+      }
+    },
+    "train": 275,
+    "test": 69
+  },
+  "testSetSource": "synthetic",
+  "accuracy": 0.8551,
+  "macroF1": 0.841,
+  "perClass": {
+    "safe": {
+      "precision": 0.875,
+      "recall": 0.9545,
+      "f1": 0.913,
+      "support": 22
+    },
+    "kyc_bank": {
+      "precision": 0.7273,
+      "recall": 0.8,
+      "f1": 0.7619,
+      "support": 10
+    },
+    "lottery_prize": {
+      "precision": 0.8,
+      "recall": 0.8,
+      "f1": 0.8,
+      "support": 10
+    },
+    "job_offer": {
+      "precision": 0.875,
+      "recall": 0.7778,
+      "f1": 0.8235,
+      "support": 9
+    },
+    "loan_offer": {
+      "precision": 1.0,
+      "recall": 0.6667,
+      "f1": 0.8,
+      "support": 9
+    },
+    "threat_impersonation": {
+      "precision": 0.9,
+      "recall": 1.0,
+      "f1": 0.9474,
+      "support": 9
+    }
+  },
+  "confusionMatrix": {
+    "labels": [
+      "safe",
+      "kyc_bank",
+      "lottery_prize",
+      "job_offer",
+      "loan_offer",
+      "threat_impersonation"
+    ],
+    "matrix": [
+      [
+        21,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        2,
+        8,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        1,
+        8,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        2,
+        7,
+        0,
+        0
+      ],
+      [
+        0,
+        2,
+        0,
+        1,
+        6,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        9
+      ]
+    ],
+    "note": "rows = true label, columns = predicted label"
+  }
+}
