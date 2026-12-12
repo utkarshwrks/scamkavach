@@ -176,3 +176,63 @@ React page  →  Express API  →  Classifier (TF-IDF + Logistic Regression)  �
 - **What is code-mixing?** Mixing two languages in one message, as in Hinglish.
 - **Why not use the LLM to classify?** Its answers vary, each call costs money, it can't be measured like a trained model, and prompt injection could change it.
 - **How will it improve?** Feedback → review → add to data → retrain → redeploy.
+
+## 18. API questions (backend)
+**The app's API has 4 endpoints:**
+
+| Method | Endpoint | What it does |
+|---|---|---|
+| POST | `/api/analyze` | takes `{text}` and returns the verdict, scam %, category, highlighted segments and explanation |
+| POST | `/api/feedback` | saves "was this right?", with every digit hidden |
+| GET | `/api/model-info` | returns the accuracy and F1 shown in the footer |
+| GET | `/api/health` | says whether the server is up and the model and database are connected |
+
+- **What is an API?** A fixed way for two programs to talk. Here, the React page sends a request to Express and gets JSON back.
+- **What is a REST API?** An API built on HTTP: URLs name the resources, methods (GET, POST) say the action, and data travels as JSON.
+- **Why POST for analyze, not GET?** The message goes in the request body. A GET would put it in the URL, which ends up in logs and browser history, and URLs have length limits.
+- **What is JSON?** A text format for data, like `{"verdict":"scam"}`. Both JavaScript and Python read it easily.
+- **Which status codes do you use?**
+  - 200: OK
+  - 201: feedback saved
+  - 400: bad or empty input
+  - 413: message too large
+  - 429: too many requests
+  - 503: model or database unavailable
+  - 500: server error
+- **What is middleware in Express?** A function that runs on every request before the route, e.g. `helmet`, `express.json()`, the rate limiter, and the error handler.
+- **What is rate limiting? Why 30 per minute?** It caps requests per IP so one user can't overload the server or use up the free LLM quota.
+- **What is `trust proxy`?** Render puts a proxy in front of the app. Without this setting, every user would look like the proxy's IP, and the rate limiter would block everyone together.
+- **What is CORS? Why don't you need it?** Browsers block calls to a different domain unless that domain allows it. Express serves the page and the API from the same URL, so there's no cross-origin call.
+- **What does Helmet do?** It adds security headers: a Content-Security-Policy that limits where scripts can load from, HSTS that forces HTTPS, and blocks on clickjacking.
+- **Why a 10 KB body limit?** It stops huge requests from slowing or crashing the server.
+- **What is the health endpoint for?** Render checks it to know the app is alive, and the page pings it every 10 minutes so the free server stays awake during a demo.
+
+## 19. LLM API questions (Groq)
+- **What API do you call?** Groq's OpenAI-compatible **chat completions** endpoint: `POST {LLM_BASE_URL}/chat/completions` with a system prompt and a user message.
+- **What is OpenAI-compatible?** Many providers accept the same request format. I can switch provider or model by changing only `LLM_BASE_URL` and `LLM_MODEL`, with no code change.
+- **Why plain `fetch` and not an SDK?** It's lighter and works with any compatible provider.
+- **Which model?** `openai/gpt-oss-120b` on Groq, which is free and fast.
+- **Where is the API key stored?** Only on the server: in `.env` locally and in Render's environment variables. The browser never sees it.
+- **What if the LLM is slow or fails?** An 8-second timeout. On a timeout, a 429 (rate-limited) or bad JSON, the app shows a pre-written Hinglish template, so the request never fails.
+- **What are system and user messages?** The system message holds the rules (explain only, Hinglish, no links, JSON only). The user message holds the verdict, the flagged words and the message inside delimiters.
+- **What is `max_tokens`? Why 800?** It caps the length of the reply. Some models spend tokens "thinking" before they answer, so they need room.
+- **What is temperature? Why 0.3?** It controls randomness. 0.3 keeps answers focused and consistent.
+- **How do you parse the reply safely?** Find the `{...}` in the reply, run `JSON.parse`, check the fields, cut long text, and reject any reply that contains a link or phone number.
+
+## 20. Database questions (MongoDB)
+- **Why MongoDB?** Feedback is simple JSON-like documents, there's a free Atlas tier, and Render's free disk is wiped on restart, so it can't live in a file.
+- **What is Mongoose?** A Node library that adds a **schema** (fields, types and allowed values) on top of MongoDB.
+- **What is stored?** The text with digits hidden, the verdict, the predicted label, isCorrect, the correct label and the time.
+- **What is a connection string?** A URL with the database user, password and cluster address. It's kept secret in an environment variable.
+- **Why allow `0.0.0.0/0` in Atlas?** Render's free plan has no fixed IP. The password is what protects the database.
+- **What if the database is down?** Analysis still works; only feedback returns a friendly 503. The connection is retried in the background.
+
+## 21. Frontend and deployment questions
+- **Why React?** The page has changing states (loading, result, error, feedback), and React re-renders them from state.
+- **Which React hooks?** `useState` holds the text, result and loading state. `useEffect` scrolls to the result and runs the health ping.
+- **What is Vite?** A fast dev server and build tool. In development it proxies `/api` to Express on port 3000.
+- **What is Tailwind?** CSS written as utility classes. I used version 4, with the theme colours defined in CSS.
+- **How is it deployed?** Render runs `npm run build`, which builds React into `client/dist` and installs the server, then `npm start` runs Express, which serves both the page and the API.
+- **What is `render.yaml`?** A Blueprint: the build command, start command, health check and environment variables written as code.
+- **Why does the first load take a minute?** The free service sleeps after 15 minutes idle; the page tells the user when it's waking up.
+- **What are environment variables?** Settings kept outside the code: `MONGODB_URI`, `LLM_API_KEY`, `LLM_BASE_URL` and `LLM_MODEL`.
